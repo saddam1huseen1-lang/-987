@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>نظام محاسبي متكامل</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js');
+        }
+    </script>
+    <!-- تحميل مكتبات jsPDF (يمكنك استخدام المحلية أو الـCDN) -->
+    <script src="js/jspdf.umd.min.js"></script>
+    <script src="js/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- تحميل مكتبة Chart.js (محلياً) -->
+    <script src="js/chart.min.js"></script>
+    <!-- أو استخدم الـCDN إذا لم تكن الملفات المحلية متوفرة -->
+    <!--
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    -->
+</head>
+<body>
+    <div id="loginScreen" class="password-screen">
+        <div class="password-box">
+            <h2>تسجيل الدخول</h2>
+            <select id="userSelect" style="margin-bottom: 10px;">
+                <option value="admin">المدير (Admin)</option>
+                <option value="accountant">المحاسب (Accountant)</option>
+            </select>
+            <input type="password" id="loginPassword" placeholder="كلمة المرور">
+            <button onclick="handleLogin()">دخول</button>
+        </div>
+    </div>
+    <!-- Modal for Tables and Reports -->
+    <div id="universalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">عرض البيانات</h2>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalBody" class="modal-body">
+                <!-- Dynamic content will be injected here -->
+            </div>
+            <div class="modal-footer" style="margin-top: 20px; text-align: left;">
+                <button class="btn btn-save" id="modalPrintBtn" style="display: none;">حفظ PDF</button>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="mainContent">
+        <div id="header">
+            <div id="headerInfo"></div>
+            <button id="darkModeToggle" onclick="toggleDarkMode()" title="تبديل الوضع الليلي">🌙</button>
+        </div>
+        <div id="notificationArea" class="notification-area"></div>
+        
+        <div id="dashboard" class="tab-content">
+            <h2>📊 لوحة التحكم (الإحصائيات)</h2>
+            <div class="dashboard-grid">
+                <div class="chart-card">
+                    <h3>💰 إجمالي المسلمات حسب العمارة</h3>
+                    <canvas id="buildingsChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>👷 مستحقات العمال (الباقي)</h3>
+                    <canvas id="workersChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>🤝 ملخص الشراكة</h3>
+                    <canvas id="partnershipChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <!-- القائمة السفلية للهواتف والعلوية للحاسوب -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="openTab('dashboard')">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">الرئيسية</span>
+            </button>
+            <button class="nav-item" onclick="openTab('buildings')">
+                <span class="nav-icon">🏗️</span>
+                <span class="nav-text">العماير</span>
+            </button>
+            <button class="nav-item" onclick="openTab('workers')">
+                <span class="nav-icon">👷</span>
+                <span class="nav-text">العمال</span>
+            </button>
+            <button class="nav-item" onclick="openTab('partnership')">
+                <span class="nav-icon">🤝</span>
+                <span class="nav-text">الشراكة</span>
+            </button>
+            <button class="nav-item admin-only" onclick="openTab('settings')">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-text">الإعدادات</span>
+            </button>
+        </nav>
+        <div id="buildings" class="tab-content">
+            <h2>حساب العماير</h2>
+            <input id="buildingName" placeholder="اسم العمارة">
+            <input id="buildingLocation" placeholder="المكان">
+            <input id="buildingNote" placeholder="ملاحظة (اختياري)">
+            <button class="btn btn-add" onclick="addBuilding()">إضافة عمارة</button>
+            <button class="btn btn-delete" onclick="deleteBuilding()">حذف عمارة</button>
+            <div class="quick-actions" style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <button class="btn btn-success" style="flex: 1;" onclick="showPaidBuildings()">🏗️ العماير المسددة</button>
+                <button class="btn btn-delete" style="flex: 1;" onclick="showUnpaidBuildings()">🏗️ العماير غير المسددة</button>
+            </div>
+            <button class="btn btn-toggle" onclick="toggleLists()">إظهار/إخفاء القوائم التفصيلية</button>
+            <div class="list-container" style="display: none;">
+                <div class="list-box">
+                    <h3>العماير المسددة</h3>
+                    <ul id="paidList"></ul>
+                </div>
+                <div class="list-box">
+                    <h3>العماير غير المسددة</h3>
+                    <ul id="unpaidList"></ul>
+                </div>
+            </div>
+            <h3>تسجيل المسلمات</h3>
+            <select id="buildingSelect"></select>
+            <input id="amountDelivered" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="المبلغ المسلم" onkeyup="formatNumberInput(this)">
+            <select id="receiver">
+                <option value="يحيى">يحيى</option>
+                <option value="صدام">صدام</option>
+                <option value="أخرى">أخرى</option>
+            </select>
+            <input id="customReceiver" placeholder="اسم المستلم (إذا أخرى)" style="display: none;">
+            <input id="deliveryDate" type="date">
+            <input id="deliveryNote" placeholder="ملاحظة (اختياري)">
+            <button class="btn btn-add" onclick="addDelivery()">إضافة</button>
+<button class="btn btn-toggle" onclick="showTableInModal('buildingsTable', 'جدول المسلمات للعماير')">إظهار الجدول</button>
+	            <div class="table-container" style="display: none;">
+	                <table id="buildingsTable" class="dynamic-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable-header">اسم العمارة (المكان)</th>
+                            <th class="sortable-header">المبلغ المسلم</th>
+                            <th class="sortable-header">المستلم</th>
+                            <th class="sortable-header">التاريخ (اليوم)</th>
+                            <th class="sortable-header">ملاحظة</th>
+                            <th class="sortable-header">الإجمالي</th>
+                            <th class="sortable-header">حالة الدفع</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="report-section">
+                <h3>التقارير</h3>
+                <select id="buildingReportSelect"></select>
+                <button class="btn btn-save" onclick="generateBuildingReport()">إنشاء تقرير</button>
+                <button class="btn btn-print" onclick="saveBuildingReportAsPDF()">حفظ التقرير PDF</button>
+
+                <div id="buildingReport" class="report-content" style="display: none;"></div>
+            </div>
+        </div>
+        <div id="workers" class="tab-content">
+            <h2>حساب العمال</h2>
+            <input id="workerName" placeholder="اسم العامل">
+            <input id="workerWage" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="أجر العامل" onkeyup="formatNumberInput(this)">
+            <input id="workerNote" placeholder="ملاحظة (اختياري)">
+            <button class="btn btn-add" onclick="addWorker()">إضافة عامل</button>
+            <button class="btn btn-delete" onclick="deleteWorker()">حذف عامل</button>
+<button class="btn btn-toggle" onclick="showTableInModal('workersListTable', 'جدول العمال')">إظهار جدول العمال</button>
+	            <div class="table-container" style="display: none;">
+	                <table id="workersListTable" class="dynamic-table">
+                    <thead>
+                        <tr>
+                            <th>اسم العامل</th>
+                            <th>أجر العامل</th>
+                            <th>ملاحظة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <h3>تسجيل العمل</h3>
+            <select id="workerSelect"></select>
+            <select id="workPeriod">
+                <option value="0">0</option>
+                <option value="0.5">0.5</option>
+                <option value="1">1</option>
+                <option value="1.5">1.5</option>
+            </select>
+            <input id="workerDelivered" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="المسلم مع العامل" onkeyup="formatNumberInput(this)">
+            <input id="workerExtra" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="الإضافي (اختياري)" onkeyup="formatNumberInput(this)">
+            <input id="workerTransport" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="المواصلات (اختياري)" onkeyup="formatNumberInput(this)">
+            <input id="workDate" type="date">
+            <select id="workBuilding"></select>
+            <input id="workNote" placeholder="ملاحظة (اختياري)">
+            <button class="btn btn-add" onclick="addWork()">إضافة</button>
+<button class="btn btn-toggle" onclick="showTableInModal('workersTable', 'جدول عمل العمال')">إظهار الجدول</button>
+	            <div class="table-container" style="display: none;">
+	                <table id="workersTable" class="dynamic-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable-header">اسم العامل</th>
+                            <th class="sortable-header">فترة العمل</th>
+                            <th class="sortable-header">المسلم</th>
+                            <th class="sortable-header">الإضافي</th>
+                            <th class="sortable-header">المواصلات</th>
+                            <th class="sortable-header">التاريخ (اليوم)</th>
+                            <th class="sortable-header">مكان العمل</th>
+                            <th class="sortable-header">اليومية</th>
+                            <th class="sortable-header">الباقي</th>
+                            <th class="sortable-header">ملاحظة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="8">الإجمالي الكلي</td>
+                            <td id="totalRemaining"><span id="totalRemainingValue">0</span><br><span class="total-text">ريال</span><br><span id="totalRemainingWords" class="total-text"></span></td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="report-section">
+                <h3>التقارير</h3>
+                <select id="workerReportSelect" onchange="loadWorkerStartDate(this.value)"></select>
+                <input id="workerReportStart" type="date" placeholder="من تاريخ">
+                <input id="workerReportEnd" type="date" placeholder="إلى تاريخ">
+                <button class="btn btn-save" onclick="generateWorkerReport()">إنشاء تقرير</button>
+                <button class="btn btn-save" onclick="saveWorkerStartDate()">حفظ تاريخ البداية</button>
+                <button class="btn btn-print" onclick="saveWorkerReportAsPDF()">حفظ التقرير PDF</button>
+
+                <div id="workerReport" class="report-content" style="display: none;"></div>
+            </div>
+        </div>
+        <div id="partnership" class="tab-content">
+            <h2>حساب الشراكة</h2>
+            <h3>بيانات يحيى</h3>
+            <input id="yahyaReceived" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="قبض يحيى" onkeyup="formatNumberInput(this)">
+            <select id="yahyaReceivedFrom"></select>
+            <input id="yahyaPaidWorkers" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="دفع يحيى للعمال" onkeyup="formatNumberInput(this)">
+            <input id="yahyaExpenses" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="دفع يحيى صرفة" onkeyup="formatNumberInput(this)">
+            <input id="yahyaToSaddam" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="المسلم مع صدام من يحيى" onkeyup="formatNumberInput(this)">
+            <h3>بيانات صدام</h3>
+            <input id="saddamReceived" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="قبض صدام" onkeyup="formatNumberInput(this)">
+            <select id="saddamReceivedFrom"></select>
+            <input id="saddamPaidWorkers" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="دفع صدام للعمال" onkeyup="formatNumberInput(this)">
+            <input id="saddamExpenses" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="دفع صدام صرفة" onkeyup="formatNumberInput(this)">
+            <input id="saddamToYahya" type="text" inputmode="numeric" pattern="[0-9,]*" placeholder="المسلم مع يحيى من صدام" onkeyup="formatNumberInput(this)">
+            <input id="partnershipDate" type="date">
+            <input id="partnershipNote" placeholder="ملاحظة (اختياري)">
+            <button class="btn btn-add" onclick="addPartnership()">إضافة</button>
+<button class="btn btn-toggle" onclick="showTableInModal('partnershipTable', 'جدول الشراكة')">إظهار الجدول</button>
+	            <div class="table-container" style="display: none;">
+	                <table id="partnershipTable" class="dynamic-table">
+                    <thead>
+                        <tr>
+                            <th class="sortable-header">التاريخ (اليوم)</th>
+                            <th class="sortable-header">قبض يحيى</th>
+                            <th class="sortable-header">من</th>
+                            <th class="sortable-header">دفع للعمال</th>
+                            <th class="sortable-header">صرفة</th>
+                            <th class="sortable-header">المسلم مع صدام</th>
+                            <th class="sortable-header">قبض صدام</th>
+                            <th class="sortable-header">من</th>
+                            <th class="sortable-header">دفع للعمال</th>
+                            <th class="sortable-header">صرفة</th>
+                            <th class="sortable-header">المسلم مع يحيى</th>
+                            <th class="sortable-header">ملاحظة</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="report-section">
+                <h3>تصفية الحساب</h3>
+                <button class="btn btn-save" onclick="settlePartnership()">📊 عرض ملخص التصفية</button>
+                <input id="partnershipReportStart" type="date" placeholder="من تاريخ">
+                <input id="partnershipReportEnd" type="date" placeholder="إلى تاريخ">
+                <button class="btn btn-save" onclick="savePartnershipStartDate()">حفظ تاريخ البداية</button>
+                <button class="btn btn-save" onclick="generatePartnershipReport()">إنشاء تقرير</button>
+                <button class="btn btn-print" onclick="savePartnershipReportAsPDF()">حفظ التقرير PDF</button>
+
+                <div id="settlement" class="report-content" style="display: none;"></div>
+            </div>
+        </div>
+        <div id="settings" class="tab-content">
+            <h2>الإعدادات</h2>
+            <h3>الشعار</h3>
+            <input type="file" id="logoInput" style="display: none;" accept="image/*">
+            <button class="btn btn-add" onclick="document.getElementById('logoInput').click()">إضافة شعار</button>
+            <button class="btn btn-delete" onclick="clearLogo()">مسح الشعار</button>
+            <img id="logo" src="" alt="شعار" style="display: none;">
+            <h3>تعيين كلمة مرور للمسح</h3>
+            <input type="password" id="clearPasswordInputSettings" placeholder="كلمة مرور المسح">
+            <button class="btn btn-save" onclick="setClearPassword()">تعيين</button>
+            <h3>إدارة مجلدات الحفظ</h3>
+            <div style="background: var(--bg-color); padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 1px dashed var(--primary-color);">
+                <p style="font-size: 13px; margin-bottom: 10px;">📁 حدد المجلد الرئيسي لحفظ التقارير والنسخ الاحتياطية تلقائياً:</p>
+
+                <p id="folderStatus" style="font-size: 11px; margin-top: 8px; color: var(--nav-text);">المجلد الحالي: لم يتم الاختيار (سيتم الحفظ في التنزيلات الافتراضية)</p>
+            </div>
+
+            <h3>تصدير واستيراد البيانات</h3>
+            <button class="btn btn-save" onclick="backupData()">💾 إنشاء نسخة احتياطية يدوية (JSON)</button>
+            <p style="font-size: 12px; color: var(--primary-color); margin-top: 10px;">✅ نظام النسخ الاحتياطي التلقائي مفعل (يتم الحفظ في مجلد: العمل/النسخة الاحتياطية)</p>
+            <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+            <input type="file" id="importAll" style="display: none;" accept=".json">
+            <button class="btn btn-import" onclick="importData()">📂 استيراد البيانات من ملف</button>
+            <p style="font-size: 11px; color: #666; margin-top: 5px;">(يمكنك استخدام أي من زري الاستيراد، فهما يقومان بنفس الوظيفة)</p>
+            <div class="backup-info">
+                <p style="font-size: 11px; color: #666; margin: 10px 0;">
+                    📝 <strong>ملاحظة:</strong> سيتم حفظ ملفات JSON في مجلد "العمل/النسخ الاحتياطية" تلقائياً
+                </p>
+                <button class="btn btn-save" onclick="showFolderStructure()">عرض هيكل المجلدات</button>
+            </div>
+            <h3>عرض هيكل الملفات</h3>
+            <div id="folderStructureDisplay" style="background: #f8f9fa; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 12px; display: none;"></div>
+            <h3>مسح البيانات</h3>
+            <button class="btn btn-clear" onclick="clearBuildingsData()">مسح بيانات العماير</button>
+            <button class="btn btn-clear" onclick="clearWorkersData()">مسح بيانات العمال</button>
+            <button class="btn btn-clear" onclick="clearPartnershipData()">مسح بيانات الشراكة</button>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

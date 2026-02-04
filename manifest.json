@@ -1,0 +1,45 @@
+{
+  "name": "النظام المحاسبي الاحترافي",
+  "short_name": "المحاسب",
+  "description": "نظام محاسبي متكامل لإدارة العماير والعمال والشراكة - يعمل بدون إنترنت",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0288d1",
+  "theme_color": "#0288d1",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "لوحة التحكم",
+      "short_name": "الرئيسية",
+      "description": "الذهاب إلى لوحة التحكم",
+      "url": "./index.html#dashboard",
+      "icons": [
+        {
+          "src": "icons/icon.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": []
+}

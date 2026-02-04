@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعليمات التثبيت - النظام المحاسبي</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-right: 5px solid #667eea;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .step {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .step-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+        
+        .button {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 20px 0;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .button-container {
+            text-align: center;
+        }
+        
+        .feature {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+        }
+        
+        .feature::before {
+            content: "✅";
+            margin-left: 10px;
+            font-size: 1.2em;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            border-right: 5px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .warning::before {
+            content: "⚠️";
+            margin-left: 10px;
+            font-size: 1.2em;
+        }
+        
+        .browser-icon {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            border-radius: 8px;
+            margin: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        code {
+            background: #f1f3f5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 تعليمات تثبيت التطبيق</h1>
+        
+        <div class="section">
+            <h2>📱 الطريقة 1: التثبيت على Android</h2>
+            
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>ارفع الملفات على استضافة:</strong>
+                <p>يمكنك استخدام إحدى هذه الخدمات المجانية:</p>
+                <ul>
+                    <li><strong>GitHub Pages:</strong> https://pages.github.com</li>
+                    <li><strong>Netlify:</strong> https://netlify.com (الأسهل)</li>
+                    <li><strong>Vercel:</strong> https://vercel.com</li>
+                    <li><strong>Firebase Hosting:</strong> https://firebase.google.com</li>
+                </ul>
+            </div>
+            
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>افتح الموقع في Chrome/Edge:</strong>
+                <p>افتح رابط موقعك في متصفح Chrome أو Edge على هاتفك</p>
+            </div>
+            
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>ثبّت التطبيق:</strong>
+                <p>سيظهر إشعار "إضافة إلى الشاشة الرئيسية" - اضغط عليه</p>
+                <p>أو اضغط على قائمة المتصفح (⋮) ← "إضافة إلى الشاشة الرئيسية"</p>
+            </div>
+            
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>استمتع!</strong>
+                <p>سيظهر التطبيق كأيقونة على شاشتك الرئيسية ويعمل بدون إنترنت</p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🍎 الطريقة 2: التثبيت على iPhone/iPad</h2>
+            
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>افتح في Safari:</strong>
+                <p>افتح رابط الموقع في متصفح Safari (مهم جداً!)</p>
+            </div>
+            
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>اضغط زر المشاركة:</strong>
+                <p>اضغط على أيقونة المشاركة (المربع مع السهم للأعلى)</p>
+            </div>
+            
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>اختر "إضافة للشاشة الرئيسية":</strong>
+                <p>اختر "Add to Home Screen" من القائمة</p>
+            </div>
+            
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>أكمل التثبيت:</strong>
+                <p>اضغط "إضافة" في أعلى اليمين</p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🌐 خدمات الاستضافة المجانية</h2>
+            
+            <h3 style="margin: 15px 0;">Netlify (الأسهل - موصى به):</h3>
+            <div class="step">
+                <ol>
+                    <li>اذهب إلى: <a href="https://netlify.com" target="_blank">netlify.com</a></li>
+                    <li>سجّل دخول بحساب GitHub أو Email</li>
+                    <li>اسحب وأفلت مجلد التطبيق كاملاً</li>
+                    <li>انتظر ثواني - سيعطيك رابط مثل: <code>https://your-app.netlify.app</code></li>
+                    <li>استخدم هذا الرابط للتثبيت!</li>
+                </ol>
+            </div>
+            
+            <h3 style="margin: 15px 0;">GitHub Pages:</h3>
+            <div class="step">
+                <ol>
+                    <li>أنشئ حساب على <a href="https://github.com" target="_blank">github.com</a></li>
+                    <li>أنشئ repository جديد</li>
+                    <li>ارفع جميع الملفات</li>
+                    <li>فعّل GitHub Pages من Settings</li>
+                    <li>استخدم الرابط: <code>https://username.github.io/repo-name</code></li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>✨ المميزات</h2>
+            <div class="feature">يعمل بدون إنترنت بعد التثبيت</div>
+            <div class="feature">حفظ PDF يعمل بشكل مثالي</div>
+            <div class="feature">النسخ الاحتياطي واستعادة البيانات</div>
+            <div class="feature">سريع وخفيف</div>
+            <div class="feature">يظهر كتطبيق حقيقي</div>
+            <div class="feature">لا يحتاج صلاحيات خاصة</div>
+        </div>
+        
+        <div class="warning">
+            <strong>ملاحظة مهمة:</strong>
+            <p>التطبيق يحتاج أن يكون على استضافة تدعم HTTPS (وليس HTTP فقط) حتى يعمل Service Worker بشكل صحيح.</p>
+            <p>جميع خدمات الاستضافة المذكورة أعلاه توفر HTTPS مجاناً!</p>
+        </div>
+        
+        <div class="button-container">
+            <a href="index.html" class="button">🚀 افتح التطبيق الآن</a>
+        </div>
+    </div>
+</body>
+</html>
